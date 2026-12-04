@@ -1,4 +1,4 @@
-/* Bangkok Hospital – Check-up package compare v1.3.1
+/* Bangkok Hospital – Check-up package compare v1.4.0
    Data comes live from Google Sheet (tabs: packages, tests, settings).
    CMS markup (optional): <div id="bhc-compare"></div>   — override sheet with data-sheet="SHEET_ID" */
 (function () {
@@ -7,12 +7,20 @@
   var SHEET_ID = '1BEa5rbVkOIxW-_tHWt_r6iyp01E7JGWHxIgZbBBgdZk';
   var F = 'font-family: var(--font-aktiv), var(--font-satoshi);';
 
+  var EN = /^\/en(\/|$)/.test(location.pathname) || /^en/i.test(document.documentElement.lang || '');
   /* UI labels (not content) */
-  var T = { age: 'อายุ', sex: 'เพศ', all: 'ทั้งหมด', female: 'หญิง', male: 'ชาย', sexBoth: 'หญิง & ชาย', slot: 'ช่องที่', normal: 'ปกติ', book: 'ทำนัด',
+  var T_EN = { age: 'Age', sex: 'Sex', all: 'All', female: 'Female', male: 'Male', sexBoth: 'Female & Male', slot: 'Slot', normal: 'Regular', book: 'View package',
+    pkgTitle: 'Packages', pkgSub: 'Choose the packages you want to compare',
+    highlights: 'Highlights', highlightsSub: 'Overview and what each package adds compared with the others in the table', items: 'tests', itemsShort: 'tests',
+    nonEst: 'No exercise stress test', andMore: '+ {n} more', less: 'Show less', baseline: 'All the essential tests at the best value', allTests: 'All tests',
+    diffOnly: 'Show differences only', yes: 'Included', no: 'Not included', chat: 'Chat with us', pdf: 'Download PDF', loading: 'Loading packages…', error: 'Could not load the packages. See the full table in the PDF.' };
+  var T = { age: 'อายุ', sex: 'เพศ', all: 'ทั้งหมด', female: 'หญิง', male: 'ชาย', sexBoth: 'หญิง & ชาย', slot: 'ช่องที่', normal: 'ปกติ', book: 'เลือกดู',
     highlights: 'ไฮไลต์', highlightsSub: 'ภาพรวมและสิ่งที่ได้เพิ่ม เมื่อเทียบกับแพ็กเกจอื่นในตาราง', items: 'รายการตรวจ', itemsShort: 'รายการ',
     nonEst: 'ไม่รวมวิ่งสายพาน', andMore: 'และอีก {n} รายการ', less: 'ย่อ', baseline: 'รายการพื้นฐานครบ ในราคาที่คุ้มที่สุด', allTests: 'รายการตรวจทั้งหมด',
-    diffOnly: 'แสดงเฉพาะที่แตกต่าง', yes: 'มี', no: 'ไม่มี', chat: 'แชทกับเจ้าหน้าที่', pdf: 'ดาวน์โหลด PDF', loading: 'กำลังโหลดข้อมูลแพ็กเกจ…', error: 'โหลดข้อมูลไม่สำเร็จ ดูตารางฉบับเต็มได้ที่ PDF' };
-  var AGES = [['u30', 'ต่ำกว่า 30'], ['30-40', '30–40'], ['40-50', '40–50'], ['50-59', '50–59'], ['60+', '60 ขึ้นไป']];
+    diffOnly: 'แสดงเฉพาะที่แตกต่าง', yes: 'มี', no: 'ไม่มี', chat: 'แชทกับเจ้าหน้าที่', pdf: 'ดาวน์โหลด PDF', loading: 'กำลังโหลดข้อมูลแพ็กเกจ…', error: 'โหลดข้อมูลไม่สำเร็จ ดูตารางฉบับเต็มได้ที่ PDF',
+    pkgTitle: 'แพ็กเกจ', pkgSub: 'เลือกแพ็กเกจที่ต้องการเปรียบเทียบ' };
+  if (EN) T = T_EN;
+  var AGES = EN ? [['u30', 'Under 30'], ['30-40', '30–40'], ['40-50', '40–50'], ['50-59', '50–59'], ['60+', '60+']] : [['u30', 'ต่ำกว่า 30'], ['30-40', '30–40'], ['40-50', '40–50'], ['50-59', '50–59'], ['60+', '60 ขึ้นไป']];
 
   var CSS = `/* Bangkok Hospital – Check-up package compare v1.0.0 (scoped: .bhc) */
 .bhc{--bhc-accent:#0B3D91;--bhc-accent-ink:#fff;--bhc-ink:#1A2233;--bhc-muted:#4B5565;--bhc-line:#E3E8F0;--bhc-soft:#F4F7FB;--bhc-ok:#0E7C4A;--bhc-save-bg:#FFEDD5;--bhc-save-ink:#9A3412;--bhc-sticky-top:0px;
@@ -83,6 +91,7 @@
   var pp = function (cls, txt) { return '<p' + (cls ? ' class="' + cls + '"' : '') + ' style="' + F + '">' + txt + '</p>'; };
   var fmt = function (n) { return Number(n).toLocaleString('en-US'); };
   var truthy = function (v) { return /^(true|1|yes|y|✓|x)$/i.test(String(v).trim()); };
+  var link = function (u) { u = String(u || '').trim(); return EN ? u.replace(/(bangkokhospital\.com)\/th\//i, '$1/en/') : u; };
   var num = function (v) { return Number(String(v).replace(/[^\d.]/g, '')) || 0; };
 
   function csv(text) {
@@ -106,21 +115,24 @@
     });
   }
   function build(pk, ts, st) {
-    var S = {}; st.slice(1).forEach(function (r) { if (r[0]) S[r[0].trim()] = (r[1] || '').trim(); });
-    var P = [];
+    var col = function (head, name) { for (var i = 0; i < head.length; i++) if (String(head[i]).trim().toLowerCase().indexOf(name) === 0) return i; return -1; };
+    var pick = function (r, i, fb) { var v = i > -1 ? String(r[i] || '').trim() : ''; return EN && v ? v : fb; };
+    var sh = st[0] || [], sEn = col(sh, 'value_en'), S = {};
+    st.slice(1).forEach(function (r) { if (r[0]) S[r[0].trim()] = pick(r, sEn, (r[1] || '').trim()); });
+    var ph = pk[0] || [], cName = col(ph, 'name_en'), cAge = col(ph, 'age_label_en'), cDur = col(ph, 'duration_en'), P = [];
     pk.slice(1).forEach(function (r, i) {
       if (!r[0] || (r[10] !== undefined && r[10] !== '' && !truthy(r[10]))) return;
-      P.push({ id: i, key: r[0].trim(), name: r[1], sex: (r[2] || 'both').trim().toLowerCase(), age: r[3],
+      P.push({ id: i, key: r[0].trim(), name: pick(r, cName, r[1]), sex: (r[2] || 'both').trim().toLowerCase(), age: pick(r, cAge, r[3]),
         ages: String(r[4] || '').split(',').map(function (x) { return x.trim(); }).filter(Boolean),
-        hrs: r[5], full: num(r[6]), price: num(r[7]), nonEst: truthy(r[8]), book: (r[9] || '').trim() });
+        hrs: pick(r, cDur, r[5]), full: num(r[6]), price: num(r[7]), nonEst: truthy(r[8]), book: (r[9] || '').trim() });
     });
-    var head = ts[0].map(function (h) { return String(h).trim(); }), G = [], gi = {};
+    var head = ts[0].map(function (h) { return String(h).trim(); }), cG = col(head, 'group_en'), cT = col(head, 'test_en'), G = [], gi = {};
     ts.slice(1).forEach(function (r) {
       if (!r[1]) return;
-      var g = (r[0] || '').trim() || '-';
+      var g = pick(r, cG, (r[0] || '').trim() || '-');
       if (!(g in gi)) { gi[g] = G.length; G.push({ title: g, rows: [] }); }
       var has = P.filter(function (p) { var c = head.indexOf(p.key); return c > -1 && truthy(r[c] || ''); }).map(function (p) { return p.id; });
-      G[gi[g]].rows.push([r[1], has]);
+      G[gi[g]].rows.push([pick(r, cT, r[1]), has]);
     });
     return { P: P, G: G, S: S };
   }
@@ -183,14 +195,14 @@
         '<div class="bhc__filters"><div>' + sp('bhc__flabel', esc(T.age), '" id="bhc-age') + '<div class="bhc__chips" role="group" aria-labelledby="bhc-age">' + chips(AGES, 'age') + '</div></div>' +
         '<div>' + sp('bhc__flabel', esc(T.sex), '" id="bhc-sex') + '<div class="bhc__chips" role="group" aria-labelledby="bhc-sex">' + chips([['all', T.all], ['f', T.female], ['m', T.male]], 'sex') + '</div></div></div></div></section>';
 
-      h += '<div class="bhc__sticky"><div class="bhc__wrap bhc__grid"><div class="bhc__lblcol"><h2>แพ็กเกจ</h2>' + sp('bhc__meta', 'เลือกแพ็กเกจที่ต้องการเปรียบเทียบ') + '</div>';
+      h += '<div class="bhc__sticky"><div class="bhc__wrap bhc__grid"><div class="bhc__lblcol"><h2>' + esc(T.pkgTitle) + '</h2>' + sp('bhc__meta', esc(T.pkgSub)) + '</div>';
       pk.forEach(function (id, i) {
         var p = byId(id);
         h += '<div class="bhc__slot"><label>' + sp('bhc__slotlbl', esc(T.slot) + ' ' + (i + 1)) +
           '<select class="bhc__select" data-slot="' + i + '">' + opts.replace('value="' + id + '"', 'value="' + id + '" selected') + '</select></label>' +
           '<div>' + sp('bhc__price', '฿' + fmt(p.price)) + (p.full > p.price ? sp('bhc__save', '-' + Math.round((1 - p.price / p.full) * 100) + '%') : '') + '</div>' +
           sp('bhc__meta', (p.full > p.price ? esc(T.normal) + ' <s>฿' + fmt(p.full) + '</s> · ' : '') + esc(SEX[p.sex] || p.sex) + ' · ' + esc(p.age)) +
-          '<a class="bhc__btn" href="' + esc(p.book || C.book_url || '#') + '" data-bhc-book="' + esc(p.name) + '">' + sp('', esc(T.book)) + '</a></div>';
+          '<a class="bhc__btn" href="' + esc(link(p.book || C.book_url) || '#') + '" target="_blank" rel="noopener" data-bhc-book="' + esc(p.name) + '">' + sp('', esc(T.book)) + '</a></div>';
       });
       h += '</div></div>';
 
@@ -227,7 +239,7 @@
 
       h += '<section class="bhc__help"><div>' + (C.help_title ? sp('', esc(C.help_title), 'font-size:20px;font-weight:700;display:block;') : '') + (C.help_sub ? sp('', esc(C.help_sub)) : '') + '</div><div style="display:flex;flex-wrap:wrap;gap:10px">' +
         (C.phone ? '<a class="bhc__primary" href="tel:' + esc(C.phone.replace(/[^\d+]/g, '')) + '">' + sp('', esc(C.phone_label || C.phone)) + '</a>' : '') +
-        (C.chat_url ? '<a href="' + esc(C.chat_url) + '">' + sp('', esc(T.chat)) + '</a>' : '') +
+        (C.chat_url ? '<a href="' + esc(link(C.chat_url)) + '">' + sp('', esc(T.chat)) + '</a>' : '') +
         (C.pdf_url ? '<a href="' + esc(C.pdf_url) + '" target="_blank" rel="noopener">' + sp('', esc(T.pdf)) + '</a>' : '') + '</div></section></div>';
 
       var fk = document.activeElement && root.contains(document.activeElement) ? keyOf(document.activeElement) : null;
