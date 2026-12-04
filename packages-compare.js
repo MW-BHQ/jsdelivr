@@ -1,4 +1,4 @@
-/* Bangkok Hospital – Check-up package compare v1.5.0
+/* Bangkok Hospital – Check-up package compare v1.5.1
    Data comes live from Google Sheet (tabs: packages, tests, settings).
    CMS markup (optional): <div id="bhc-compare"></div>   — override sheet with data-sheet="SHEET_ID" */
 (function () {
@@ -209,9 +209,9 @@
         var p = byId(id);
         h += '<div class="bhc__slot"><label><span class="bhc__sr" style="' + F + '">' + esc(T.pkgTitle) + ' ' + (i + 1) + '</span>' +
           '<select class="bhc__select" data-slot="' + i + '">' + opts.replace('value="' + id + '"', 'value="' + id + '" selected') + '</select></label>' +
-          '<div>' + sp('bhc__price', '฿' + fmt(p.price)) + (p.full > p.price ? sp('bhc__save', '-' + Math.round((1 - p.price / p.full) * 100) + '%') : '') + '</div>' +
+          '<div>' + sp('bhc__price', '฿' + fmt(p.price)) + (p.full > p.price ? sp('bhc__save', '-' + Math.round((1 - p.price / p.full) * 100) + '%') : '') + (p.nonEst ? ' ' + sp('bhc__tag', esc(T.nonEst), 'margin-left:4px;') : '') + '</div>' +
           (p.full > p.price ? sp('bhc__meta bhc__slotmeta', esc(T.normal) + ' <s>฿' + fmt(p.full) + '</s>', 'display:block;margin-top:-4px;') : '') +
-          sp('bhc__meta bhc__slotmeta', esc(SEX[p.sex] || p.sex) + ' · ' + esc(p.age) + (p.nonEst ? ' · ' + sp('bhc__tag', esc(T.nonEst)) : ''), 'display:block;') +
+          sp('bhc__meta bhc__slotmeta', esc(SEX[p.sex] || p.sex) + ' · ' + esc(p.age), 'display:block;') +
           '<a class="bhc__btn" href="' + esc(link(p.book || C.book_url) || '#') + '" target="_blank" rel="noopener" data-bhc-book="' + esc(p.name) + '">' + sp('', esc(T.book)) + '</a></div>';
       });
       h += '</div></div></div>';
@@ -226,7 +226,7 @@
         h += '<div>' + sp('bhc__sr', esc(p.name) + ': ') + '<div class="bhc__totrow">' + sp('bhc__big', total) + sp('bhc__meta', esc(T.items) + ' · ' + esc(T.approx) + ' ' + esc(p.hrs)) + '</div>' +
           (ex.length ? '<ul class="bhc__extras" id="bhc-ex' + i + '">' + shown.map(function (x) { return '<li>' + sp('', esc(x)) + '</li>'; }).join('') + '</ul>' +
             (ex.length > 4 ? '<button type="button" class="bhc__more" data-more="' + id + '" aria-expanded="' + open + '" aria-controls="bhc-ex' + i + '">' + sp('', esc(open ? T.less : T.andMore.replace('{n}', ex.length - 4))) + '</button>' : '')
-            : pp('bhc__meta', esc(T.baseline))) + '</div>';
+            : '<p class="bhc__baseline" style="' + F + 'margin:8px 0 0;font-size:14px;color:var(--bhc-ink)">' + esc(T.baseline) + '</p>') + '</div>';
       });
       h += '</div></section>';
 
