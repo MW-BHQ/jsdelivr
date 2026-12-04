@@ -4,7 +4,7 @@
   'use strict';
   var me = document.currentScript;
 
-  /* ===== DATA: edit prices / tests here ===== */
+  /* ===== DATA: edit prices / tests here ==== */
   var D = {
  "defaultAge": "40-50",
  "phone": "1719",
