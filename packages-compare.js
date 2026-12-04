@@ -828,6 +828,7 @@
 .bhc :focus-visible{outline:3px solid #F5A524;outline-offset:2px}
 .bhc__sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 @media (prefers-reduced-motion:reduce){.bhc *{transition:none!important}}
+.page-wrapper .tw-max-w-2xl:has(#bhc-compare){max-width:1000px}
 `;
 
   function boot() {
