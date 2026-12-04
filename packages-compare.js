@@ -1,4 +1,4 @@
-/* Bangkok Hospital – Check-up package compare v1.4.1
+/* Bangkok Hospital – Check-up package compare v1.5.0
    Data comes live from Google Sheet (tabs: packages, tests, settings).
    CMS markup (optional): <div id="bhc-compare"></div>   — override sheet with data-sheet="SHEET_ID" */
 (function () {
@@ -11,11 +11,11 @@
   /* UI labels (not content) */
   var T_EN = { age: 'Age', sex: 'Sex', all: 'All', female: 'Female', male: 'Male', sexBoth: 'Female & Male', slot: 'Slot', normal: 'Regular', book: 'View package',
     pkgTitle: 'Packages', pkgSub: 'Choose the packages you want to compare',
-    highlights: 'Highlights', highlightsSub: 'Overview and what each package adds compared with the others in the table', items: 'tests', itemsShort: 'tests',
+    highlights: 'Package highlights', approx: 'approx.', highlightsSub: 'Overview and what each package adds compared with the others in the table', items: 'tests', itemsShort: 'tests',
     nonEst: 'No exercise stress test', andMore: '+ {n} more', less: 'Show less', baseline: 'All the essential tests at the best value', allTests: 'All tests',
     diffOnly: 'Show differences only', yes: 'Included', no: 'Not included', chat: 'Chat with us', pdf: 'Download PDF', loading: 'Loading packages…', error: 'Could not load the packages. See the full table in the PDF.' };
   var T = { age: 'อายุ', sex: 'เพศ', all: 'ทั้งหมด', female: 'หญิง', male: 'ชาย', sexBoth: 'หญิง & ชาย', slot: 'ช่องที่', normal: 'ปกติ', book: 'เลือกดู',
-    highlights: 'ไฮไลต์', highlightsSub: 'ภาพรวมและสิ่งที่ได้เพิ่ม เมื่อเทียบกับแพ็กเกจอื่นในตาราง', items: 'รายการตรวจ', itemsShort: 'รายการ',
+    highlights: 'จุดเด่นแพ็กเกจ', approx: 'ประมาณ', highlightsSub: 'ภาพรวมและสิ่งที่ได้เพิ่ม เมื่อเทียบกับแพ็กเกจอื่นในตาราง', items: 'รายการตรวจ', itemsShort: 'รายการ',
     nonEst: 'ไม่รวมวิ่งสายพาน', andMore: 'และอีก {n} รายการ', less: 'ย่อ', baseline: 'รายการพื้นฐานครบ ในราคาที่คุ้มที่สุด', allTests: 'รายการตรวจทั้งหมด',
     diffOnly: 'แสดงเฉพาะที่แตกต่าง', yes: 'มี', no: 'ไม่มี', chat: 'แชทกับเจ้าหน้าที่', pdf: 'ดาวน์โหลด PDF', loading: 'กำลังโหลดข้อมูลแพ็กเกจ…', error: 'โหลดข้อมูลไม่สำเร็จ ดูตารางฉบับเต็มได้ที่ PDF',
     pkgTitle: 'แพ็กเกจ', pkgSub: 'เลือกแพ็กเกจที่ต้องการเปรียบเทียบ' };
@@ -36,11 +36,11 @@
 .bhc__chips{display:flex;flex-wrap:wrap;gap:8px}
 .bhc__chip{min-height:44px;padding:0 18px;border-radius:999px;border:1px solid #C9D2E0;background:#fff;font-weight:600;cursor:pointer}
 .bhc__chip[aria-pressed="true"]{background:var(--bhc-accent);border-color:var(--bhc-accent);color:var(--bhc-accent-ink)}
-.bhc__grid{display:grid;gap:16px;grid-template-columns:minmax(200px,1.2fr) repeat(3,minmax(0,1fr))}
+.bhc__grid{display:grid;gap:24px;grid-template-columns:minmax(180px,1fr) repeat(2,minmax(0,1.6fr))}
 .bhc--2 .bhc__grid{grid-template-columns:repeat(2,minmax(0,1fr))}
 .bhc--2 .bhc__span{grid-column:1/-1}
 .bhc--2 .bhc__lblcol{display:none}
-.bhc__sticky{position:sticky;top:var(--bhc-sticky-top);z-index:20;background:#fff;border-bottom:1px solid var(--bhc-line);box-shadow:0 4px 14px rgba(16,24,40,.06);padding:14px 0}
+.bhc__sticky{position:relative;z-index:50;background:#fff;border-bottom:1px solid var(--bhc-line);box-shadow:0 4px 14px rgba(16,24,40,.06);padding:14px 0}
 .bhc__slot{display:flex;flex-direction:column;gap:6px;min-width:0}
 .bhc__slotlbl{font-size:12px;color:var(--bhc-muted)}
 .bhc__select{width:100%;min-height:44px;padding:0 10px;border:1px solid #C9D2E0;border-radius:10px;background:#fff;font-weight:600}
@@ -53,7 +53,7 @@
 .bhc__card{background:#fff;border:1px solid var(--bhc-line);border-radius:16px;padding:20px}
 .bhc__h2{margin:0;font-size:20px;font-weight:700}
 .bhc__big{font-size:26px;font-weight:700;line-height:1.2}
-.bhc__tag{display:inline-block;font-size:12px;font-weight:600;padding:2px 8px;border-radius:999px;background:#F3EEFA;color:#5B2E91}
+.bhc__tag{display:inline-block;font-size:11px;font-weight:600;line-height:18px;padding:0 7px;border-radius:999px;background:#F3EEFA;color:#5B2E91;vertical-align:1px;white-space:nowrap}
 .bhc__extras{margin:8px 0 0;padding:0;list-style:none;font-size:14px}
 .bhc__extras li::before{content:"+ ";color:var(--bhc-ok);font-weight:700}
 .bhc__bar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px}
@@ -63,7 +63,7 @@
 .bhc__switch[aria-checked="true"] .bhc__track{background:var(--bhc-accent)}
 .bhc__switch[aria-checked="true"] .bhc__track::after{left:18px}
 .bhc__list{background:#fff;border:1px solid var(--bhc-line);border-radius:16px;overflow:hidden}
-.bhc__gbtn{display:flex;align-items:center;gap:10px;width:100%;min-height:52px;padding:0 20px;border:0;border-top:1px solid var(--bhc-line);background:#F8FAFD;font-weight:700;text-align:left;cursor:pointer}
+.bhc__gbtn{display:flex;align-items:center;gap:10px;width:100%;min-height:52px;padding:0 20px;border:0;border-top:1px solid var(--bhc-line);background:#F8FAFD;font-weight:700;color:var(--bhc-accent);text-align:left;cursor:pointer}
 .bhc__list>div:first-child .bhc__gbtn{border-top:0}
 .bhc__gbtn svg{transition:transform .15s}
 .bhc__gbtn[aria-expanded="true"] svg{transform:rotate(90deg)}
@@ -82,6 +82,15 @@
 .bhc a.bhc__btn{display:inline-flex!important;align-items:center;justify-content:center;min-height:40px!important;padding:0 16px!important;background:var(--bhc-accent)!important;color:#fff!important;border-radius:10px;text-decoration:none!important;border:0!important}
 .bhc a.bhc__btn span{color:#fff!important}
 .bhc__lblcol h2{margin:0 0 4px;font-size:20px;font-weight:700;color:var(--bhc-accent)}
+.bhc__sticky.is-stuck{position:fixed;top:var(--bhc-sticky-top);padding:8px 0}
+.bhc__sticky.is-stuck .bhc__lblcol .bhc__meta,.bhc__sticky.is-stuck .bhc__slotmeta{display:none!important}
+.bhc__sticky.is-stuck .bhc__price{font-size:18px}
+.bhc__sticky.is-stuck .bhc__slot{gap:4px}
+.bhc__sticky.is-stuck a.bhc__btn{min-height:34px!important}
+.bhc__totrow{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px}
+.bhc__gbtn .bhc__gn{color:var(--bhc-muted)}
+.bhc .bhc__gbtn{color:var(--bhc-accent);font-weight:700;font-size:16px}
+.bhc .bhc__more{color:var(--bhc-accent);font-weight:600;font-size:14px}
 .bhc__more{border:0;background:none;padding:6px 0;margin-top:4px;color:var(--bhc-accent);font-weight:600;font-size:14px;cursor:pointer;text-decoration:underline;text-underline-offset:3px;min-height:36px}
 .bhc__state{padding:40px 20px;text-align:center;color:var(--bhc-muted)}
 `;
@@ -162,7 +171,7 @@
     var byId = function (id) { for (var i = 0; i < P.length; i++) if (P[i].id === id) return P[i]; };
     var rows = []; G.forEach(function (g) { g.rows.forEach(function (r) { rows.push(r); }); });
     var has = function (id, r) { return r[1].indexOf(id) > -1; };
-    var n = function () { return Math.min(mq.matches ? 3 : 2, P.length); };
+    var n = function () { return Math.min(2, P.length); };
 
     function autoPick() {
       var ok = function (p) { return S.sex === 'all' || p.sex === 'both' || p.sex === S.sex; };
@@ -184,7 +193,7 @@
 
     function render() {
       var pk = picks(), k = pk.length;
-      root.className = 'bhc' + (k === 2 ? ' bhc--2' : '');
+      root.className = 'bhc' + (mq.matches ? '' : ' bhc--2');
       var chips = function (list, key) {
         return list.map(function (c) { return '<button type="button" class="bhc__chip" data-' + key + '="' + esc(c[0]) + '" aria-pressed="' + (S[key] === c[0]) + '">' + sp('', esc(c[1])) + '</button>'; }).join('');
       };
@@ -195,17 +204,17 @@
         '<div class="bhc__filters"><div>' + sp('bhc__flabel', esc(T.age), '" id="bhc-age') + '<div class="bhc__chips" role="group" aria-labelledby="bhc-age">' + chips(AGES, 'age') + '</div></div>' +
         '<div>' + sp('bhc__flabel', esc(T.sex), '" id="bhc-sex') + '<div class="bhc__chips" role="group" aria-labelledby="bhc-sex">' + chips([['all', T.all], ['f', T.female], ['m', T.male]], 'sex') + '</div></div></div></div></section>';
 
-      h += '<div class="bhc__sticky"><div class="bhc__wrap bhc__grid"><div class="bhc__lblcol"><h2>' + esc(T.pkgTitle) + '</h2>' + sp('bhc__meta', esc(T.pkgSub)) + '</div>';
+      h += '<div class="bhc__pin"><div class="bhc__sticky"><div class="bhc__wrap bhc__grid"><div class="bhc__lblcol"><h2>' + esc(T.pkgTitle) + '</h2>' + sp('bhc__meta', esc(T.pkgSub)) + '</div>';
       pk.forEach(function (id, i) {
         var p = byId(id);
-        h += '<div class="bhc__slot"><label>' + sp('bhc__slotlbl', esc(T.slot) + ' ' + (i + 1)) +
+        h += '<div class="bhc__slot"><label><span class="bhc__sr" style="' + F + '">' + esc(T.pkgTitle) + ' ' + (i + 1) + '</span>' +
           '<select class="bhc__select" data-slot="' + i + '">' + opts.replace('value="' + id + '"', 'value="' + id + '" selected') + '</select></label>' +
           '<div>' + sp('bhc__price', '฿' + fmt(p.price)) + (p.full > p.price ? sp('bhc__save', '-' + Math.round((1 - p.price / p.full) * 100) + '%') : '') + '</div>' +
-          (p.full > p.price ? sp('bhc__meta', esc(T.normal) + ' <s>฿' + fmt(p.full) + '</s>', 'display:block;margin-top:-4px;') : '') +
-          sp('bhc__meta', esc(SEX[p.sex] || p.sex) + ' · ' + esc(p.age), 'display:block;') +
+          (p.full > p.price ? sp('bhc__meta bhc__slotmeta', esc(T.normal) + ' <s>฿' + fmt(p.full) + '</s>', 'display:block;margin-top:-4px;') : '') +
+          sp('bhc__meta bhc__slotmeta', esc(SEX[p.sex] || p.sex) + ' · ' + esc(p.age) + (p.nonEst ? ' · ' + sp('bhc__tag', esc(T.nonEst)) : ''), 'display:block;') +
           '<a class="bhc__btn" href="' + esc(link(p.book || C.book_url) || '#') + '" target="_blank" rel="noopener" data-bhc-book="' + esc(p.name) + '">' + sp('', esc(T.book)) + '</a></div>';
       });
-      h += '</div></div>';
+      h += '</div></div></div>';
 
       h += '<div class="bhc__wrap bhc__body"><section class="bhc__card" aria-labelledby="bhc-hl"><div class="bhc__grid">' +
         '<div class="bhc__span"><h2 class="bhc__h2" id="bhc-hl">' + esc(T.highlights) + '</h2>' + sp('bhc__meta', esc(T.highlightsSub)) + '</div>';
@@ -214,8 +223,7 @@
         var ex = rows.filter(function (r) { return has(id, r) && pk.some(function (o) { return o !== id && !has(o, r); }); }).map(function (r) { return r[0]; });
         var total = rows.filter(function (r) { return has(id, r); }).length;
         var open = !!S.more[id], shown = open ? ex : ex.slice(0, 4);
-        h += '<div>' + sp('bhc__sr', esc(p.name) + ': ') + '<div class="bhc__big">' + sp('', total) + '</div>' + sp('bhc__meta', esc(T.items) + ' · ' + esc(p.hrs)) +
-          (p.nonEst ? '<div>' + sp('bhc__tag', esc(T.nonEst)) + '</div>' : '') +
+        h += '<div>' + sp('bhc__sr', esc(p.name) + ': ') + '<div class="bhc__totrow">' + sp('bhc__big', total) + sp('bhc__meta', esc(T.items) + ' · ' + esc(T.approx) + ' ' + esc(p.hrs)) + '</div>' +
           (ex.length ? '<ul class="bhc__extras" id="bhc-ex' + i + '">' + shown.map(function (x) { return '<li>' + sp('', esc(x)) + '</li>'; }).join('') + '</ul>' +
             (ex.length > 4 ? '<button type="button" class="bhc__more" data-more="' + id + '" aria-expanded="' + open + '" aria-controls="bhc-ex' + i + '">' + sp('', esc(open ? T.less : T.andMore.replace('{n}', ex.length - 4))) + '</button>' : '')
             : pp('bhc__meta', esc(T.baseline))) + '</div>';
@@ -246,7 +254,23 @@
       var fk = document.activeElement && root.contains(document.activeElement) ? keyOf(document.activeElement) : null;
       root.innerHTML = h;
       if (fk) { var el = root.querySelector(fk); if (el) el.focus(); }
+      pin();
     }
+    function pin() {
+      var wrap = root.querySelector('.bhc__pin'), st = wrap && wrap.firstChild;
+      if (!st) return;
+      var top = parseFloat(getComputedStyle(root).getPropertyValue('--bhc-sticky-top')) || 0;
+      if (!st.classList.contains('is-stuck')) wrap.style.minHeight = st.offsetHeight + 'px';
+      var w = wrap.getBoundingClientRect(), r = root.getBoundingClientRect();
+      var stuck = w.top < top && r.bottom > top + st.offsetHeight + 40;
+      st.classList.toggle('is-stuck', stuck);
+      if (stuck) { st.style.left = r.left + 'px'; st.style.width = r.width + 'px'; }
+      else { st.style.left = ''; st.style.width = ''; }
+    }
+    var raf = 0;
+    var onScroll = function () { if (!raf) raf = requestAnimationFrame(function () { raf = 0; pin(); }); };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll);
     function keyOf(el) {
       var a = ['data-age', 'data-sex', 'data-slot', 'data-group', 'data-diff', 'data-more'];
       for (var i = 0; i < a.length; i++) if (el.hasAttribute(a[i])) return '[' + a[i] + (el.getAttribute(a[i]) ? '="' + el.getAttribute(a[i]) + '"' : '') + ']';
