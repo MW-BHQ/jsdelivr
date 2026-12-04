@@ -1,4 +1,4 @@
-/* Bangkok Hospital – Check-up package compare v1.5.1
+/* Bangkok Hospital – Check-up package compare v1.5.2
    Data comes live from Google Sheet (tabs: packages, tests, settings).
    CMS markup (optional): <div id="bhc-compare"></div>   — override sheet with data-sheet="SHEET_ID" */
 (function () {
@@ -81,7 +81,7 @@
 
 .bhc a.bhc__btn{display:inline-flex!important;align-items:center;justify-content:center;min-height:40px!important;padding:0 16px!important;background:var(--bhc-accent)!important;color:#fff!important;border-radius:10px;text-decoration:none!important;border:0!important}
 .bhc a.bhc__btn span{color:#fff!important}
-.bhc__lblcol h2{margin:0 0 4px;font-size:20px;font-weight:700;color:var(--bhc-accent)}
+.bhc .bhc__lblcol h2,.bhc h2.bhc__h2{margin:0 0 4px!important;font-size:20px!important;line-height:1.3!important;font-weight:700!important;color:var(--bhc-accent)}
 .bhc__sticky.is-stuck{position:fixed;top:var(--bhc-sticky-top);padding:8px 0}
 .bhc__sticky.is-stuck .bhc__lblcol .bhc__meta,.bhc__sticky.is-stuck .bhc__slotmeta{display:none!important}
 .bhc__sticky.is-stuck .bhc__price{font-size:18px}
@@ -173,8 +173,8 @@
     var has = function (id, r) { return r[1].indexOf(id) > -1; };
     var n = function () { return Math.min(2, P.length); };
 
+    var ok = function (p) { return S.sex === 'all' || p.sex === 'both' || p.sex === S.sex; };
     function autoPick() {
-      var ok = function (p) { return S.sex === 'all' || p.sex === 'both' || p.sex === S.sex; };
       var m = P.filter(function (p) { return p.ages.indexOf(S.age) > -1 && ok(p); }).map(function (p) { return p.id; });
       var last = m.length ? m[m.length - 1] : P[0].id;
       var rest = P.filter(function (p) { return ok(p) && m.indexOf(p.id) < 0; });
@@ -183,8 +183,8 @@
       return m.concat(after, before);
     }
     function picks() {
-      var k = n(), a = (S.picks || autoPick()).filter(byId).slice(0, k);
-      for (var i = 0; a.length < k && i < P.length; i++) if (a.indexOf(P[i].id) < 0) a.push(P[i].id);
+      var k = n(), a = (S.picks || autoPick()).filter(function (id) { var p = byId(id); return p && ok(p); }).slice(0, k);
+      for (var i = 0; a.length < k && i < P.length; i++) if (ok(P[i]) && a.indexOf(P[i].id) < 0) a.push(P[i].id);
       return a;
     }
     var check = '<svg role="img" aria-label="' + esc(T.yes) + '" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0E7C4A" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
@@ -197,7 +197,7 @@
       var chips = function (list, key) {
         return list.map(function (c) { return '<button type="button" class="bhc__chip" data-' + key + '="' + esc(c[0]) + '" aria-pressed="' + (S[key] === c[0]) + '">' + sp('', esc(c[1])) + '</button>'; }).join('');
       };
-      var opts = P.map(function (p) { return '<option value="' + p.id + '">' + esc(p.name + ' · ' + p.age) + '</option>'; }).join('');
+      var opts = P.filter(ok).map(function (p) { return '<option value="' + p.id + '">' + esc(p.name + ' · ' + p.age) + '</option>'; }).join('');
 
       var h = '<section class="bhc__hero"><div class="bhc__wrap">' +
         (C.title ? '<h1 class="bhc__h1">' + esc(C.title) + '</h1>' : '') + (C.lead ? pp('bhc__lead', esc(C.lead)) : '') +
