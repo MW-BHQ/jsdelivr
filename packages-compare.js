@@ -1,4 +1,4 @@
-/* Bangkok Hospital – Check-up package compare v1.4.0
+/* Bangkok Hospital – Check-up package compare v1.4.1
    Data comes live from Google Sheet (tabs: packages, tests, settings).
    CMS markup (optional): <div id="bhc-compare"></div>   — override sheet with data-sheet="SHEET_ID" */
 (function () {
@@ -201,7 +201,8 @@
         h += '<div class="bhc__slot"><label>' + sp('bhc__slotlbl', esc(T.slot) + ' ' + (i + 1)) +
           '<select class="bhc__select" data-slot="' + i + '">' + opts.replace('value="' + id + '"', 'value="' + id + '" selected') + '</select></label>' +
           '<div>' + sp('bhc__price', '฿' + fmt(p.price)) + (p.full > p.price ? sp('bhc__save', '-' + Math.round((1 - p.price / p.full) * 100) + '%') : '') + '</div>' +
-          sp('bhc__meta', (p.full > p.price ? esc(T.normal) + ' <s>฿' + fmt(p.full) + '</s> · ' : '') + esc(SEX[p.sex] || p.sex) + ' · ' + esc(p.age)) +
+          (p.full > p.price ? sp('bhc__meta', esc(T.normal) + ' <s>฿' + fmt(p.full) + '</s>', 'display:block;margin-top:-4px;') : '') +
+          sp('bhc__meta', esc(SEX[p.sex] || p.sex) + ' · ' + esc(p.age), 'display:block;') +
           '<a class="bhc__btn" href="' + esc(link(p.book || C.book_url) || '#') + '" target="_blank" rel="noopener" data-bhc-book="' + esc(p.name) + '">' + sp('', esc(T.book)) + '</a></div>';
       });
       h += '</div></div>';
