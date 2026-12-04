@@ -1,4 +1,4 @@
-/* Bangkok Hospital – Check-up package compare v1.5.2
+/* Bangkok Hospital – Check-up package compare v1.5.3
    Data comes live from Google Sheet (tabs: packages, tests, settings).
    CMS markup (optional): <div id="bhc-compare"></div>   — override sheet with data-sheet="SHEET_ID" */
 (function () {
@@ -89,6 +89,7 @@
 .bhc__sticky.is-stuck a.bhc__btn{min-height:34px!important}
 .bhc__totrow{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px}
 .bhc__gbtn .bhc__gn{color:var(--bhc-muted)}
+.bhc select.bhc__select,.bhc select.bhc__select option{font-family:var(--font-aktiv),var(--font-satoshi)!important;font-size:15px!important;line-height:1.4!important;font-weight:600}
 .bhc .bhc__gbtn{color:var(--bhc-accent);font-weight:700;font-size:16px}
 .bhc .bhc__more{color:var(--bhc-accent);font-weight:600;font-size:14px}
 .bhc__more{border:0;background:none;padding:6px 0;margin-top:4px;color:var(--bhc-accent);font-weight:600;font-size:14px;cursor:pointer;text-decoration:underline;text-underline-offset:3px;min-height:36px}
