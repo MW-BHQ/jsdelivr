@@ -1,4 +1,4 @@
-/* Bangkok Hospital – Check-up package compare v1.3.0
+/* Bangkok Hospital – Check-up package compare v1.3.1
    Data comes live from Google Sheet (tabs: packages, tests, settings).
    CMS markup (optional): <div id="bhc-compare"></div>   — override sheet with data-sheet="SHEET_ID" */
 (function () {
@@ -21,8 +21,8 @@
 .bhc button,.bhc select{font:inherit;color:inherit}
 .bhc__wrap{max-width:1180px;margin:0 auto;padding:0 20px}
 .bhc__hero{padding:32px 0 24px}
-.bhc__h1{margin:0 0 6px;font-size:clamp(26px,4vw,38px);line-height:1.3;color:var(--bhc-accent);font-weight:700}
-.bhc__lead{margin:0 0 18px;color:#3A4456;font-size:17px}
+.bhc__h1{text-align:center;margin:0 0 6px;font-size:clamp(26px,4vw,38px);line-height:1.3;color:var(--bhc-accent);font-weight:700}
+.bhc__lead{text-align:center;margin:0 0 18px;color:#3A4456;font-size:17px}
 .bhc__filters{display:flex;flex-wrap:wrap;gap:16px 36px}
 .bhc__flabel{display:block;font-size:14px;font-weight:600;color:var(--bhc-muted);margin-bottom:8px}
 .bhc__chips{display:flex;flex-wrap:wrap;gap:8px}
@@ -71,6 +71,9 @@
 @media (prefers-reduced-motion:reduce){.bhc *{transition:none!important}}
 .page-wrapper .tw-max-w-2xl:has(#bhc-compare){max-width:1000px}
 
+.bhc a.bhc__btn{display:inline-flex!important;align-items:center;justify-content:center;min-height:40px!important;padding:0 16px!important;background:var(--bhc-accent)!important;color:#fff!important;border-radius:10px;text-decoration:none!important;border:0!important}
+.bhc a.bhc__btn span{color:#fff!important}
+.bhc__lblcol h2{margin:0 0 4px;font-size:20px;font-weight:700;color:var(--bhc-accent)}
 .bhc__more{border:0;background:none;padding:6px 0;margin-top:4px;color:var(--bhc-accent);font-weight:600;font-size:14px;cursor:pointer;text-decoration:underline;text-underline-offset:3px;min-height:36px}
 .bhc__state{padding:40px 20px;text-align:center;color:var(--bhc-muted)}
 `;
@@ -180,7 +183,7 @@
         '<div class="bhc__filters"><div>' + sp('bhc__flabel', esc(T.age), '" id="bhc-age') + '<div class="bhc__chips" role="group" aria-labelledby="bhc-age">' + chips(AGES, 'age') + '</div></div>' +
         '<div>' + sp('bhc__flabel', esc(T.sex), '" id="bhc-sex') + '<div class="bhc__chips" role="group" aria-labelledby="bhc-sex">' + chips([['all', T.all], ['f', T.female], ['m', T.male]], 'sex') + '</div></div></div></div></section>';
 
-      h += '<div class="bhc__sticky"><div class="bhc__wrap bhc__grid"><div class="bhc__lblcol"></div>';
+      h += '<div class="bhc__sticky"><div class="bhc__wrap bhc__grid"><div class="bhc__lblcol"><h2>แพ็กเกจ</h2>' + sp('bhc__meta', 'เลือกแพ็กเกจที่ต้องการเปรียบเทียบ') + '</div>';
       pk.forEach(function (id, i) {
         var p = byId(id);
         h += '<div class="bhc__slot"><label>' + sp('bhc__slotlbl', esc(T.slot) + ' ' + (i + 1)) +
