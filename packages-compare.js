@@ -1,4 +1,4 @@
-/* Bangkok Hospital – Check-up package compare v1.5.3
+/* Bangkok Hospital – Check-up package compare v1.6.0
    Data comes live from Google Sheet (tabs: packages, tests, settings).
    CMS markup (optional): <div id="bhc-compare"></div>   — override sheet with data-sheet="SHEET_ID" */
 (function () {
@@ -87,6 +87,11 @@
 .bhc__sticky.is-stuck .bhc__price{font-size:18px}
 .bhc__sticky.is-stuck .bhc__slot{gap:4px}
 .bhc__sticky.is-stuck a.bhc__btn{min-height:34px!important}
+.bhc__imgwrap{display:block;align-self:flex-start;max-width:100%;border-radius:12px;overflow:hidden;line-height:0}
+.bhc__img{display:block;width:auto;max-width:100%;height:auto;max-height:240px;transition:transform .2s}
+.bhc--2 .bhc__img{max-height:200px}
+.bhc__imgwrap:hover .bhc__img{transform:scale(1.02)}
+.bhc__sticky.is-stuck .bhc__imgwrap{display:none}
 .bhc__totrow{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px}
 .bhc__gbtn .bhc__gn{color:var(--bhc-muted)}
 .bhc select.bhc__select,.bhc select.bhc__select option{font-family:var(--font-aktiv),var(--font-satoshi)!important;font-size:15px!important;line-height:1.4!important;font-weight:600}
@@ -129,12 +134,12 @@
     var pick = function (r, i, fb) { var v = i > -1 ? String(r[i] || '').trim() : ''; return EN && v ? v : fb; };
     var sh = st[0] || [], sEn = col(sh, 'value_en'), S = {};
     st.slice(1).forEach(function (r) { if (r[0]) S[r[0].trim()] = pick(r, sEn, (r[1] || '').trim()); });
-    var ph = pk[0] || [], cName = col(ph, 'name_en'), cAge = col(ph, 'age_label_en'), cDur = col(ph, 'duration_en'), P = [];
+    var ph = pk[0] || [], cName = col(ph, 'name_en'), cAge = col(ph, 'age_label_en'), cDur = col(ph, 'duration_en'), cImg = col(ph, 'image_url'), cImgEn = col(ph, 'image_url_en'), P = [];
     pk.slice(1).forEach(function (r, i) {
       if (!r[0] || (r[10] !== undefined && r[10] !== '' && !truthy(r[10]))) return;
       P.push({ id: i, key: r[0].trim(), name: pick(r, cName, r[1]), sex: (r[2] || 'both').trim().toLowerCase(), age: pick(r, cAge, r[3]),
         ages: String(r[4] || '').split(',').map(function (x) { return x.trim(); }).filter(Boolean),
-        hrs: pick(r, cDur, r[5]), full: num(r[6]), price: num(r[7]), nonEst: truthy(r[8]), book: (r[9] || '').trim() });
+        hrs: pick(r, cDur, r[5]), full: num(r[6]), price: num(r[7]), nonEst: truthy(r[8]), book: (r[9] || '').trim(), img: pick(r, cImgEn, cImg > -1 ? String(r[cImg] || '').trim() : '') });
     });
     var head = ts[0].map(function (h) { return String(h).trim(); }), cG = col(head, 'group_en'), cT = col(head, 'test_en'), G = [], gi = {};
     ts.slice(1).forEach(function (r) {
@@ -208,7 +213,7 @@
       h += '<div class="bhc__pin"><div class="bhc__sticky"><div class="bhc__wrap bhc__grid"><div class="bhc__lblcol"><h2>' + esc(T.pkgTitle) + '</h2>' + sp('bhc__meta', esc(T.pkgSub)) + '</div>';
       pk.forEach(function (id, i) {
         var p = byId(id);
-        h += '<div class="bhc__slot"><label><span class="bhc__sr" style="' + F + '">' + esc(T.pkgTitle) + ' ' + (i + 1) + '</span>' +
+        h += '<div class="bhc__slot">' + (p.img ? '<a class="bhc__imgwrap" href="' + esc(link(p.book || C.book_url) || '#') + '" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img class="bhc__img" src="' + esc(p.img) + '" alt="" loading="lazy" decoding="async"></a>' : '') + '<label><span class="bhc__sr" style="' + F + '">' + esc(T.pkgTitle) + ' ' + (i + 1) + '</span>' +
           '<select class="bhc__select" data-slot="' + i + '">' + opts.replace('value="' + id + '"', 'value="' + id + '" selected') + '</select></label>' +
           '<div>' + sp('bhc__price', '฿' + fmt(p.price)) + (p.full > p.price ? sp('bhc__save', '-' + Math.round((1 - p.price / p.full) * 100) + '%') : '') + (p.nonEst ? ' ' + sp('bhc__tag', esc(T.nonEst), 'margin-left:4px;') : '') + '</div>' +
           (p.full > p.price ? sp('bhc__meta bhc__slotmeta', esc(T.normal) + ' <s>฿' + fmt(p.full) + '</s>', 'display:block;margin-top:-4px;') : '') +
@@ -263,7 +268,7 @@
       var top = parseFloat(getComputedStyle(root).getPropertyValue('--bhc-sticky-top')) || 0;
       if (!st.classList.contains('is-stuck')) wrap.style.minHeight = st.offsetHeight + 'px';
       var w = wrap.getBoundingClientRect(), r = root.getBoundingClientRect();
-      var stuck = w.top < top && r.bottom > top + st.offsetHeight + 40;
+      var stuck = w.bottom < top + 80 && r.bottom > top + 200;
       st.classList.toggle('is-stuck', stuck);
       if (stuck) { st.style.left = r.left + 'px'; st.style.width = r.width + 'px'; }
       else { st.style.left = ''; st.style.width = ''; }
@@ -288,6 +293,9 @@
       else return;
       render();
     });
+    root.addEventListener('error', function (e) {
+      var t = e.target; if (t && t.tagName === 'IMG' && t.parentNode) t.parentNode.style.display = 'none';
+    }, true);
     root.addEventListener('change', function (e) {
       var s = e.target; if (!s.matches('select[data-slot]')) return;
       var cur = picks(), i = Number(s.dataset.slot), v = Number(s.value), j = cur.indexOf(v);
