@@ -1,4 +1,4 @@
-/* Bangkok Hospital – Check-up package compare v1.6.0
+/* Bangkok Hospital – Check-up package compare v1.6.1
    Data comes live from Google Sheet (tabs: packages, tests, settings).
    CMS markup (optional): <div id="bhc-compare"></div>   — override sheet with data-sheet="SHEET_ID" */
 (function () {
@@ -87,11 +87,18 @@
 .bhc__sticky.is-stuck .bhc__price{font-size:18px}
 .bhc__sticky.is-stuck .bhc__slot{gap:4px}
 .bhc__sticky.is-stuck a.bhc__btn{min-height:34px!important}
-.bhc__imgwrap{display:block;align-self:flex-start;max-width:100%;border-radius:12px;overflow:hidden;line-height:0}
-.bhc__img{display:block;width:auto;max-width:100%;height:auto;max-height:240px;transition:transform .2s}
-.bhc--2 .bhc__img{max-height:200px}
+.bhc__imgwrap{display:block;width:100%;border-radius:12px;overflow:hidden;line-height:0}
+.bhc__img{display:block;width:100%;height:auto;transition:transform .2s}
+.bhc__sticky.is-stuck .bhc__slot:has(.bhc__imgwrap){display:grid;grid-template-columns:56px minmax(0,1fr);column-gap:10px;row-gap:4px;align-items:center}
+.bhc__sticky.is-stuck .bhc__slot>*{grid-column:2}
+.bhc__sticky.is-stuck .bhc__imgwrap{grid-column:1;grid-row:1/span 3;align-self:start;width:56px;border-radius:8px}
+.bhc--2 .bhc__sticky.is-stuck .bhc__slot:has(.bhc__imgwrap){grid-template-columns:40px minmax(0,1fr)}
+.bhc--2 .bhc__sticky.is-stuck .bhc__imgwrap{width:40px;border-radius:6px}
+.bhc__save,.bhc__price{white-space:nowrap}
+.bhc--2 .bhc__sticky.is-stuck .bhc__tag{display:none}
+.bhc--2 .bhc__sticky.is-stuck .bhc__price{font-size:16px}
+.bhc--2 .bhc__sticky.is-stuck .bhc__save{margin-left:4px}
 .bhc__imgwrap:hover .bhc__img{transform:scale(1.02)}
-.bhc__sticky.is-stuck .bhc__imgwrap{display:none}
 .bhc__totrow{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px}
 .bhc__gbtn .bhc__gn{color:var(--bhc-muted)}
 .bhc select.bhc__select,.bhc select.bhc__select option{font-family:var(--font-aktiv),var(--font-satoshi)!important;font-size:15px!important;line-height:1.4!important;font-weight:600}
